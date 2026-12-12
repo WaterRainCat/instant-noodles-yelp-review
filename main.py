@@ -14,14 +14,25 @@ LINE = (
     "coffee stirrer \u2014 every fork is in the sink, the 9am deadline is "
     "'basically done,' and somehow I'm the one who expired in March."
 )
+# Competition cap is under 200 characters; keep one char of headroom
+# so an off-by-one in a grader's counting cannot fail the entry.
 MAX_CHARS = 199
 
 
 def validate(line: str) -> None:
+    """Reject blank, multi-line, over-length, or control-char entries.
+
+    Leading/trailing whitespace is also rejected so the character
+    count checked here matches exactly what the grader reads back.
+    """
     if not line.strip():
         raise ValueError("entry must not be blank")
+    if line != line.strip():
+        raise ValueError("entry must not have leading/trailing whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line):
+        raise ValueError("entry must not contain control characters")
     if len(line) > MAX_CHARS:
         raise ValueError(f"entry is {len(line)} chars, limit is {MAX_CHARS}")
 
